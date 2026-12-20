@@ -1,0 +1,40 @@
+services:
+  - type: web
+    name: ai-multimedia-sdk
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node server.ts
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PERSISTENCE_ADAPTER
+        value: memory
+      - key: CONSOLE_ADMIN_PASSWORD
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: OPENAI_COMPAT_BASE_URL
+        sync: false
+      - key: OPENAI_COMPAT_API_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OLLAMA_BASE_URL
+        sync: false
+      - key: IMAGE_GPU_BASE_URL
+        sync: false
+      - key: IMAGE_GPU_API_KEY
+        sync: false
+      - key: VIDEO_GPU_BASE_URL
+        sync: false
+      - key: VIDEO_GPU_API_KEY
+        sync: false
+      - key: AUDIO_GPU_BASE_URL
+        sync: false
+      - key: AUDIO_GPU_API_KEY
+        sync: false

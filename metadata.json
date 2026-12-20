@@ -1,0 +1,6 @@
+{
+  "name": "AI Multimedia SDK",
+  "description": "Plataforma independiente de pruebas para prompts, conversaciones con IA y generación multimedia mediante proveedores externos y adaptadores GPU.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
