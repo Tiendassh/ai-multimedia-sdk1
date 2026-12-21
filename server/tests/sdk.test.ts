@@ -150,8 +150,19 @@ describe('REST API Endpoints', () => {
     assert.ok(provBody.chat.length >= 5);
     assert.ok(provBody.media.length >= 6);
 
+    const chatProvidersRes = await fetch(`${baseUrl}/api/chat/providers`, { headers });
+    assert.equal(chatProvidersRes.status, 200);
+    const chatProvidersBody = (await chatProvidersRes.json()) as {
+      defaultProviderId: string;
+      providers: Array<{ id: string }>;
+    };
+    assert.ok(chatProvidersBody.defaultProviderId.length > 0);
+    assert.ok(chatProvidersBody.providers.some((provider) => provider.id === chatProvidersBody.defaultProviderId));
+
     const cfgRes = await fetch(`${baseUrl}/api/config`, { headers });
     assert.equal(cfgRes.status, 200);
+    const cfgBody = (await cfgRes.json()) as { env: { defaultChatProvider: string } };
+    assert.ok(cfgBody.env.defaultChatProvider.length > 0);
 
     const createPrompt = await fetch(`${baseUrl}/api/prompts`, {
       method: 'POST',
