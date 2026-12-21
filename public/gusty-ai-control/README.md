@@ -1,10 +1,9 @@
-# GUSTY AI CONTROL — primera versión móvil de voz
+# GUSTY AI CONTROL — interfaz móvil de Cami
 
-Esta PWA se sirve desde `/gusty-ai-control/` en el mismo origen que AI Multimedia SDK.
+Esta interfaz web móvil se sirve desde `/gusty-ai-control/` en el mismo dominio HTTPS y el mismo servicio Render que AI Multimedia SDK. No requiere otro hosting, servidor ni instalación.
 
 ## Incluye
 - Interfaz móvil futurista y adaptable.
-- Instalación como PWA en Android cuando el navegador ofrece esa opción.
 - Entrada de voz mediante Web Speech API (`es-AR`) y entrada de texto alternativa.
 - Respuesta hablada con Speech Synthesis del navegador, priorizando voces `es-AR`.
 - Autenticación usando los endpoints existentes de la consola.
@@ -13,7 +12,7 @@ Esta PWA se sirve desde `/gusty-ai-control/` en el mismo origen que AI Multimedi
 - Token de sesión mantenido en memoria, no en localStorage ni en el almacenamiento de la PWA.
 
 ## Despliegue
-El proyecto ya usa Vite y Express con `public/` como directorio estático estándar. Ejecutar el build existente (`npm run build`) copia esta carpeta a `dist/gusty-ai-control/`. El servidor de producción sirve `dist/` como estático.
+El proyecto ya usa Vite y Express. Vite copia automáticamente `public/` a `dist/` durante el build (`npm run build`) y Express sirve `dist/` desde el mismo servicio Render. Abrir `/gusty-ai-control/` en el dominio HTTPS que ya utiliza la aplicación. No se crea otro servicio ni se modifica la configuración de Render.
 
 Abrir:
 `https://TU-DOMINIO/gusty-ai-control/`
@@ -31,4 +30,4 @@ Abrir:
 3. Iniciar sesión con la contraseña de la consola.
 4. Seleccionar un proveedor real configurado.
 5. Dar permiso al micrófono y probar una consulta breve.
-6. Instalar desde el menú del navegador si aparece la opción.
+6. Probar también la entrada por texto y el audio de respuesta.
