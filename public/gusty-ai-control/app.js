@@ -9,7 +9,6 @@
   const voiceStatus = $('voiceStatus'), interimText = $('interimText'), voiceCard = document.querySelector('.voice-card');
   let token = null, providers = [], selectedProvider = null, history = [];
   let recognition = null, listening = false, speakingEnabled = true, currentController = null;
-  let installPrompt = null;
 
   const authHeaders = () => token ? { Authorization: 'Bearer ' + token } : {};
   async function api(path, options = {}) {
@@ -24,7 +23,7 @@
   }
   function showAuth(firstRun) {
     authPanel.classList.remove('hidden'); appPanel.classList.add('hidden');
-    authTitle.textContent = firstRun ? 'Crear acceso seguro' : 'Conectar con GUSTY';
+    authTitle.textContent = firstRun ? 'Crear acceso seguro' : 'Conectar con Cami';
     authDescription.textContent = firstRun ? 'Configurá la contraseña inicial de la consola. Guardala en un lugar seguro.' : 'Ingresá la contraseña de la consola para iniciar una sesión segura.';
     authSubmit.textContent = firstRun ? 'Crear acceso' : 'Conectar';
     passwordInput.autocomplete = firstRun ? 'new-password' : 'current-password';
@@ -33,7 +32,7 @@
   function addMessage(role, text) {
     const empty = messagesEl.querySelector('.empty-state'); if (empty) empty.remove();
     const node = document.createElement('article'); node.className = 'message ' + role;
-    const who = document.createElement('span'); who.className = 'who'; who.textContent = role === 'user' ? 'VOS' : 'GUSTY';
+    const who = document.createElement('span'); who.className = 'who'; who.textContent = role === 'user' ? 'VOS' : 'CAMI';
     const body = document.createElement('span'); body.textContent = text;
     node.append(who, body); messagesEl.append(node); messagesEl.scrollTop = messagesEl.scrollHeight;
     return body;
@@ -52,7 +51,7 @@
     const voices = window.speechSynthesis.getVoices();
     const voice = voices.find(v => /es-AR/i.test(v.lang)) || voices.find(v => /^es[-_]/i.test(v.lang));
     if (voice) utterance.voice = voice;
-    utterance.onstart = () => setVoiceState('speaking', 'GUSTY ESTÁ HABLANDO');
+    utterance.onstart = () => setVoiceState('speaking', 'CAMI ESTÁ HABLANDO');
     utterance.onend = () => setVoiceState('idle', 'TOCÁ EL MICRÓFONO PARA HABLAR');
     utterance.onerror = () => setVoiceState('idle', 'TOCÁ EL MICRÓFONO PARA HABLAR');
     window.speechSynthesis.speak(utterance);
@@ -114,7 +113,7 @@
     const answerNode = addMessage('assistant', 'Conectando…');
     const controller = new AbortController(); currentController = controller;
     const systemPrompt = [
-      'Sos GUSTY AI CONTROL, una asistente mujer adulta argentina que habla español rioplatense natural, cálido, claro y directo.',
+      'Sos Cami, la asistente de GUSTY AI CONTROL. Sos una mujer adulta argentina que habla español rioplatense natural, cálido, claro y directo.',
       'Tu función es coordinar y supervisar agentes para ayudar al usuario a administrar sus sistemas.',
       'No afirmes que ejecutaste acciones, accediste a la VPS, revisaste servicios o hablaste con agentes si esta solicitud no fue realizada por una herramienta real.',
       'En esta primera versión solo tenés acceso al chat del proveedor configurado; no tenés herramientas de ejecución de VPS ni conexión al agente Telegram.',
@@ -127,7 +126,7 @@
         method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() },
         body: JSON.stringify({
           providerId: selectedProvider.id, model: selectedProvider.defaultModel,
-          personaName: 'GUSTY AI CONTROL', systemPrompt, contextNotes: 'Interfaz móvil GUSTY AI CONTROL. Voz prioritaria.',
+          personaName: 'Cami', systemPrompt, contextNotes: 'Interfaz móvil GUSTY AI CONTROL. Voz prioritaria.',
           temperature: 0.65, maxTokens: 700, adultModeRequested: false,
           messages: history.slice(-16), stream: true
         }), signal: controller.signal
@@ -180,9 +179,7 @@
   muteButton.addEventListener('click', () => { speakingEnabled = !speakingEnabled; muteButton.textContent = speakingEnabled ? 'Voz activada' : 'Voz silenciada'; if (!speakingEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel(); });
   $('clearButton').addEventListener('click', () => { history = []; messagesEl.innerHTML = '<div class="empty-state"><div class="empty-icon">✦</div><strong>Canal limpio</strong><span>Cuando quieras, seguimos.</span></div>'; });
   $('logoutButton').addEventListener('click', () => { token = null; history = []; providers = []; selectedProvider = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); showAuth(false); setConnection(false, 'DESCONECTADO'); });
-  window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; $('installButton').classList.remove('hidden'); });
-  $('installButton').addEventListener('click', async () => { if (!installPrompt) return; installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; $('installButton').classList.add('hidden'); });
-  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  
   if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
   boot();
 })();
