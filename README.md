@@ -88,6 +88,7 @@ El repositorio incluye `render.yaml` listo para Blueprint o creación manual de 
 - [Ejemplos de API REST](docs/API_EXAMPLES.md)
 - [Guía para conectar motores GPU externos](docs/GPU_CONNECTORS.md)
 - [Guía para futura integración con Supabase](docs/SUPABASE_MIGRATION.md)
+- [Plan de implementación Ollama + voz en tiempo real para GUSTY AI CONTROL](docs/GUSTY_AI_CONTROL_OLLAMA_REALTIME_STAGE.md)
 
 ---
 
