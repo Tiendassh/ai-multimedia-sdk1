@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#070b16">
   <meta name="description" content="GUSTY AI CONTROL — centro de comando móvil con interacción por voz.">
-  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23070b16'/%3E%3Cpath d='M72 28A31 31 0 1 0 78 57H51V45H91V57A43 43 0 1 1 82 21Z' fill='%2300e5ff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <title>GUSTY AI CONTROL</title>
@@ -16,11 +15,11 @@
     <header class="topbar">
       <div class="brand-mark" aria-hidden="true"><span>G</span></div>
       <div class="brand-copy"><strong>GUSTY <span>AI CONTROL</span></strong><small>PERSONAL COMMAND INTERFACE</small></div>
-      <div class="top-actions"><span id="connectionState" class="status-pill offline"><i></i> DESCONECTADO</span><button id="installButton" class="icon-button hidden" aria-label="Instalar aplicación">↓</button></div>
+      <div class="top-actions"><span id="connectionState" class="status-pill offline"><i></i> DESCONECTADO</span></div>
     </header>
 
     <section id="authPanel" class="auth-panel panel hidden">
-      <div class="eyebrow">ACCESO SEGURO</div><h1 id="authTitle">Conectar con GUSTY</h1>
+      <div class="eyebrow">ACCESO SEGURO</div><h1 id="authTitle">Conectar con Cami</h1>
       <p id="authDescription">Ingresá la contraseña de la consola para iniciar una sesión segura.</p>
       <form id="authForm"><label for="passwordInput">Contraseña de consola</label><input id="passwordInput" type="password" autocomplete="current-password" required minlength="8"><button class="primary-button" id="authSubmit" type="submit">Conectar</button></form>
       <p id="authError" class="error-text" role="alert"></p>
