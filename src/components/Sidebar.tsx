@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageSquare,
   Mic,
+  Sparkles,
   Video,
   X,
 } from 'lucide-react';
@@ -98,6 +99,20 @@ export function Sidebar({ active, onSelect, mobileOpen, onCloseMobile }: Sidebar
             </div>
           </div>
         ))}
+
+        <div>
+          <div className="px-3 mb-2 text-xs font-medium text-slate-500">
+            Centro de comando
+          </div>
+          <a
+            href="/gusty-ai-control/"
+            onClick={onCloseMobile}
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors whitespace-nowrap text-left bg-slate-900 text-cyan-300 hover:bg-slate-800 font-semibold"
+          >
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span className="truncate">GUSTY AI CONTROL · Cami</span>
+          </a>
+        </div>
       </nav>
 
       <div className="p-4 border-t border-slate-200 text-xs text-slate-500 space-y-1">
