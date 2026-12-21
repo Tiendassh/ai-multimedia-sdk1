@@ -1,0 +1,14 @@
+{
+  "id": "/gusty-ai-control/",
+  "name": "GUSTY AI CONTROL",
+  "short_name": "GUSTY CONTROL",
+  "description": "Centro de comando móvil con interacción por voz.",
+  "lang": "es-AR",
+  "start_url": "/gusty-ai-control/",
+  "scope": "/gusty-ai-control/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": []
+}
