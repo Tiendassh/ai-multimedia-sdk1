@@ -286,7 +286,10 @@ export function createApiRouter(deps: {
   });
 
   router.get('/chat/providers', (_req, res) => {
-    res.json({ providers: chatRegistry.listInfo() });
+    res.json({
+      defaultProviderId: config.DEFAULT_CHAT_PROVIDER,
+      providers: chatRegistry.listInfo(),
+    });
   });
 
   // Chat completions (JSON & SSE streaming + abort)
