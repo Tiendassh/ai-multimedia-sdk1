@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b16">
+  <meta name="description" content="GUSTY AI CONTROL — centro de comando móvil con interacción por voz.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23070b16'/%3E%3Cpath d='M72 28A31 31 0 1 0 78 57H51V45H91V57A43 43 0 1 1 82 21Z' fill='%2300e5ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <title>GUSTY AI CONTROL</title>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-mark" aria-hidden="true"><span>G</span></div>
+      <div class="brand-copy"><strong>GUSTY <span>AI CONTROL</span></strong><small>PERSONAL COMMAND INTERFACE</small></div>
+      <div class="top-actions"><span id="connectionState" class="status-pill offline"><i></i> DESCONECTADO</span><button id="installButton" class="icon-button hidden" aria-label="Instalar aplicación">↓</button></div>
+    </header>
+
+    <section id="authPanel" class="auth-panel panel hidden">
+      <div class="eyebrow">ACCESO SEGURO</div><h1 id="authTitle">Conectar con GUSTY</h1>
+      <p id="authDescription">Ingresá la contraseña de la consola para iniciar una sesión segura.</p>
+      <form id="authForm"><label for="passwordInput">Contraseña de consola</label><input id="passwordInput" type="password" autocomplete="current-password" required minlength="8"><button class="primary-button" id="authSubmit" type="submit">Conectar</button></form>
+      <p id="authError" class="error-text" role="alert"></p>
+    </section>
+
+    <section id="appPanel" class="workspace hidden">
+      <div class="welcome-row"><div><div class="eyebrow">CENTRO DE COMANDO · MODO VOZ</div><h1>Estoy escuchando.</h1><p>Hablame con naturalidad. También podés escribir cuando quieras.</p></div><div class="live-indicator"><span></span> SISTEMA LISTO</div></div>
+
+      <section class="voice-card panel">
+        <div class="voice-orbit" id="voiceOrbit"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><button id="micButton" class="mic-button" aria-label="Empezar a hablar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4m-4 0h8"/></svg></button></div>
+        <div id="voiceStatus" class="voice-status">TOCÁ EL MICRÓFONO PARA HABLAR</div>
+        <div id="interimText" class="interim-text">Tu voz aparecerá acá…</div>
+        <div class="voice-controls"><button id="stopButton" class="secondary-button" disabled>Detener</button><button id="muteButton" class="secondary-button">Voz activada</button></div>
+      </section>
+
+      <section class="chat-panel panel">
+        <div class="section-heading"><div><div class="eyebrow">CONVERSACIÓN</div><h2>Canal de coordinación</h2></div><button id="clearButton" class="text-button">Limpiar</button></div>
+        <div id="messages" class="messages" aria-live="polite"><div class="empty-state"><div class="empty-icon">✦</div><strong>Tu canal está preparado</strong><span>Probá decir: «Hola, GUSTY. ¿Estás conectada?»</span></div></div>
+        <form id="messageForm" class="composer"><input id="messageInput" type="text" placeholder="Escribí tu instrucción…" autocomplete="off"><button type="submit" class="send-button" aria-label="Enviar">➤</button></form>
+      </section>
+
+      <section class="settings-row panel">
+        <div class="provider-info"><div class="eyebrow">MOTOR DE CONVERSACIÓN</div><label for="providerSelect">Proveedor activo</label><select id="providerSelect"></select><small id="providerHint">Los proveedores y sus claves se administran en el backend.</small></div>
+        <div class="session-info"><span class="session-dot"></span><div><strong>Sesión protegida</strong><small>La credencial permanece solo en memoria.</small></div><button id="logoutButton" class="text-button">Salir</button></div>
+      </section>
+      <footer>GUSTY AI CONTROL <span>·</span> VERSIÓN INICIAL VOZ 0.1</footer>
+    </section>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
