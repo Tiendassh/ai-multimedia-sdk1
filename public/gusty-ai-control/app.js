@@ -89,7 +89,9 @@
       return;
     }
     providers.forEach(p => { const option = document.createElement('option'); option.value = p.id; option.textContent = p.name + ' · ' + p.defaultModel; providerSelect.append(option); });
-    selectedProvider = providers[0]; providerSelect.value = selectedProvider.id;
+    const preferredProviderId = result.defaultProviderId || 'ollama';
+    selectedProvider = providers.find(p => p.id === preferredProviderId) || providers.find(p => p.id === 'ollama') || providers[0];
+    providerSelect.value = selectedProvider.id;
     $('providerHint').textContent = 'Se muestran únicamente proveedores reales configurados.';
   }
   function parseSseBlock(block, onDelta) {
