@@ -13,6 +13,7 @@ const EnvSchema = z.object({
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).default(60000),
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(10).default(180),
   PERSISTENCE_ADAPTER: z.enum(['memory', 'supabase']).default('memory'),
+  DEFAULT_CHAT_PROVIDER: z.enum(['ollama', 'openai-compatible', 'openrouter', 'custom', 'mock']).default('ollama'),
 
   OPENAI_COMPAT_BASE_URL: z.string().default(''),
   OPENAI_COMPAT_API_KEY: z.string().default(''),
@@ -69,6 +70,7 @@ export function getPublicEnvSummary() {
     rateLimitWindowMs: config.RATE_LIMIT_WINDOW_MS,
     rateLimitMaxRequests: config.RATE_LIMIT_MAX_REQUESTS,
     sessionTtlMinutes: config.SESSION_TTL_MINUTES,
+    defaultChatProvider: config.DEFAULT_CHAT_PROVIDER,
     chatProvidersEnv: {
       openaiCompatible: Boolean(config.OPENAI_COMPAT_BASE_URL && config.OPENAI_COMPAT_API_KEY),
       openrouter: Boolean(config.OPENROUTER_API_KEY),
