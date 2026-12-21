@@ -57,7 +57,7 @@ describe('Ollama adapter', () => {
     const fakeOllama = http.createServer((req, res) => {
       assert.equal(req.headers.authorization, 'Bearer bridge-test-token');
       res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
-      res.write('{"message":{"content":"Hola"}}\\n');
+      res.write('{"message":{"content":"Hola"}}\n');
       res.end('{"message":{"content":" Cami"}}');
     });
     await new Promise<void>((resolve) => fakeOllama.listen(0, '127.0.0.1', resolve));
