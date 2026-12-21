@@ -107,7 +107,7 @@ export class OllamaChatProvider implements ChatProvider {
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: this.getHeaders(),
       body: JSON.stringify({
         model,
         messages: req.messages,
