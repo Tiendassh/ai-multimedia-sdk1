@@ -9,6 +9,7 @@ import type {
 export interface OllamaProviderOptions {
   baseUrl: string;
   defaultModel: string;
+  apiKey?: string;
 }
 
 export class OllamaChatProvider implements ChatProvider {
@@ -34,7 +35,7 @@ export class OllamaChatProvider implements ChatProvider {
       status: configured ? 'ready' : 'not_configured',
       description:
         'Conector para instancias Ollama locales o remotas configuradas mediante OLLAMA_BASE_URL en el servidor.',
-      hasApiKey: false,
+      hasApiKey: Boolean(this.opts.apiKey?.trim()),
       baseUrlConfigured: configured,
     };
   }
@@ -51,13 +52,19 @@ export class OllamaChatProvider implements ChatProvider {
     return joinEndpointUrl(validation.normalizedUrl, '/api/chat');
   }
 
+  private getHeaders(): Record<string, string> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (this.opts.apiKey?.trim()) headers.Authorization = `Bearer ${this.opts.apiKey.trim()}`;
+    return headers;
+  }
+
   async complete(req: ChatCompletionRequest): Promise<ChatCompletionResponse> {
     const url = this.getTargetUrl();
     const model = req.model?.trim() || this.opts.defaultModel;
 
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: this.getHeaders(),
       body: JSON.stringify({
         model,
         messages: req.messages,
@@ -122,28 +129,27 @@ export class OllamaChatProvider implements ChatProvider {
     let buffer = '';
     let fullContent = '';
 
+    const consumeLine = (rawLine: string) => {
+      const line = rawLine.trim();
+      if (!line) return;
+      const parsed = JSON.parse(line) as { message?: { content?: string } };
+      const delta = parsed.message?.content;
+      if (delta) {
+        fullContent += delta;
+        onChunk(delta);
+      }
+    };
+
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
       const lines = buffer.split('\n');
       buffer = lines.pop() ?? '';
-
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
-        try {
-          const parsed = JSON.parse(line) as { message?: { content?: string } };
-          const delta = parsed.message?.content;
-          if (delta) {
-            fullContent += delta;
-            onChunk(delta);
-          }
-        } catch {
-          // Ignorar fragmento parcial NDJSON
-        }
-      }
+      for (const rawLine of lines) consumeLine(rawLine);
     }
+    buffer += decoder.decode();
+    if (buffer.trim()) consumeLine(buffer);
 
     return {
       content: fullContent,
