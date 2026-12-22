@@ -1,5 +1,10 @@
-import {createRoot} from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { CommunityPreviewView } from './components/CommunityPreviewView.tsx';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(<App />);
+const isCommunityPreview = window.location.pathname === '/comunidad-demo';
+
+createRoot(document.getElementById('root')!).render(
+  isCommunityPreview ? <CommunityPreviewView /> : <App />
+);
