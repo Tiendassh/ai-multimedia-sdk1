@@ -45,6 +45,7 @@ export class ChatProviderRegistry {
       new OllamaChatProvider({
         baseUrl: config.OLLAMA_BASE_URL,
         defaultModel: config.OLLAMA_DEFAULT_MODEL,
+        apiKey: config.OLLAMA_API_KEY,
       })
     );
 

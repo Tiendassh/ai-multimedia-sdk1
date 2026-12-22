@@ -89,8 +89,11 @@
       return;
     }
     providers.forEach(p => { const option = document.createElement('option'); option.value = p.id; option.textContent = p.name + ' · ' + p.defaultModel; providerSelect.append(option); });
-    selectedProvider = providers[0]; providerSelect.value = selectedProvider.id;
-    $('providerHint').textContent = 'Se muestran únicamente proveedores reales configurados.';
+    selectedProvider = providers.find(p => p.id === 'ollama') || providers[0];
+    providerSelect.value = selectedProvider.id;
+    $('providerHint').textContent = selectedProvider.id === 'ollama'
+      ? 'Ollama queda seleccionado como motor inicial. Podés cambiarlo si configurás otro proveedor.'
+      : 'Ollama todavía no está configurado; se seleccionó el primer proveedor real disponible.';
   }
   function parseSseBlock(block, onDelta) {
     let eventName = 'message', dataLine = '';

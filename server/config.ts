@@ -23,6 +23,7 @@ const EnvSchema = z.object({
   OPENROUTER_DEFAULT_MODEL: z.string().default('openai/gpt-4o-mini'),
 
   OLLAMA_BASE_URL: z.string().default(''),
+  OLLAMA_API_KEY: z.string().default(''),
   OLLAMA_DEFAULT_MODEL: z.string().default('llama3.2'),
 
   CUSTOM_CHAT_BASE_URL: z.string().default(''),

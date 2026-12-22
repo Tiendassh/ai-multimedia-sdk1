@@ -3,6 +3,7 @@ import http from 'node:http';
 import { after, before, describe, it } from 'node:test';
 import { createServerApp } from '../app.ts';
 import { MockChatProvider } from '../providers/chat/mock.ts';
+import { OllamaChatProvider } from '../providers/chat/ollama.ts';
 import { MockAudioProvider, MockImageProvider, MockVideoProvider } from '../providers/media/mock.ts';
 import { evaluatePromptSafety } from '../security/safety.ts';
 import { validateExternalUrl } from '../security/ssrf.ts';
@@ -48,6 +49,41 @@ describe('SSRF & Safety guards', () => {
     const ageGate = evaluatePromptSafety('escena erótica ficticia', 'u-unverified', false);
     assert.equal(ageGate.allowed, false);
     assert.equal(ageGate.code, 'REQUIRES_AGE_VERIFICATION');
+  });
+});
+
+describe('Ollama adapter', () => {
+  it('sends the configured bearer token and consumes the final NDJSON chunk without a newline', async () => {
+    const fakeOllama = http.createServer((req, res) => {
+      assert.equal(req.headers.authorization, 'Bearer bridge-test-token');
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
+      res.write('{"message":{"content":"Hola"}}\n');
+      res.end('{"message":{"content":" Cami"}}');
+    });
+    await new Promise<void>((resolve) => fakeOllama.listen(0, '127.0.0.1', resolve));
+    const address = fakeOllama.address();
+    if (!address || typeof address === 'string') throw new Error('No fake Ollama address');
+    try {
+      const provider = new OllamaChatProvider({
+        baseUrl: `http://127.0.0.1:${address.port}`,
+        defaultModel: 'test-model',
+        apiKey: 'bridge-test-token',
+      });
+      const chunks: string[] = [];
+      const result = await provider.streamComplete({
+        messages: [{ role: 'user', content: 'Hola' }],
+        temperature: 0.2,
+        maxTokens: 32,
+        stream: true,
+      }, (chunk) => chunks.push(chunk));
+      assert.equal(result.content, 'Hola Cami');
+      assert.deepEqual(chunks, ['Hola', ' Cami']);
+      assert.equal(provider.getInfo().hasApiKey, true);
+    } finally {
+      await new Promise<void>((resolve, reject) =>
+        fakeOllama.close((error) => error ? reject(error) : resolve())
+      );
+    }
   });
 });
 
