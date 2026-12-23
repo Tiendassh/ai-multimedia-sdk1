@@ -65,8 +65,8 @@ const roomIdFromUrl = urlParams.get('room');
 
 // Si hay un código de sala en la URL, cambiar a la pestaña "Unirse" y precargar el código
 if (roomIdFromUrl) {
-  const cleanRoomId = roomIdFromUrl.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 6);
-  if (cleanRoomId.length === 6) {
+  const cleanRoomId = roomIdFromUrl.trim().toUpperCase().replace(/[^A-Z0-9]/g, '').substring(0, 8);
+  if (cleanRoomId.length === 8) {
     // Cambiar a la pestaña de unirse
     tabBtns.forEach(b => b.classList.remove('active'));
     tabContents.forEach(c => c.classList.remove('active'));
