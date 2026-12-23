@@ -28,6 +28,7 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const sessionLimit = new Map();
+const joinAttempts = new Map();
 const adminSessions = new Map();
 const adminPassword = process.env.ADMIN_PASSWORD || '';
 const adminSessionTtl = 8 * 60 * 60 * 1000;
@@ -96,7 +97,7 @@ async function requireSession(req, res, next) {
 function generateRoomId() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let result = '';
-  for (let i = 0; i < 6; i++) result += chars.charAt(crypto.randomInt(chars.length));
+  for (let i = 0; i < 8; i++) result += chars.charAt(crypto.randomInt(chars.length));
   return result;
 }
 function randomColor() {
@@ -105,6 +106,15 @@ function randomColor() {
 }
 function cleanName(value, max = 24) {
   return String(value || '').replace(/[<>\\u0000-\\u001f]/g, '').trim().slice(0, max) || 'Invitado';
+}
+function allowJoinAttempt(socket) {
+  const ip = socket.handshake.address || 'unknown';
+  const now = Date.now();
+  const entry = joinAttempts.get(ip) || { start: now, count: 0 };
+  if (now - entry.start > 60 * 1000) { entry.start = now; entry.count = 0; }
+  entry.count += 1;
+  joinAttempts.set(ip, entry);
+  return entry.count <= 20;
 }
 function roomError(socket, message) {
   socket.emit('room error', { error: message || 'No se pudo completar la operación' });
@@ -413,7 +423,8 @@ io.on('connection', async (socket) => {
     socket.on('join room', async (data = {}) => {
       try {
         const roomId = String(data.roomId || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (roomId.length !== 6) return roomError(socket, 'El código debe tener 6 caracteres');
+        if (roomId.length !== 8) return roomError(socket, 'El código debe tener 8 caracteres');
+        if (!allowJoinAttempt(socket)) return roomError(socket, 'Demasiados intentos. Esperá un minuto y probá de nuevo.');
         const { data: room, error } = await socket.data.sb.rpc('gac_join_chat_room', { p_room_id: roomId });
         if (error || !room?.length) return roomError(socket, 'La sala no existe o el código no es válido');
         const username = cleanName(data.username);
