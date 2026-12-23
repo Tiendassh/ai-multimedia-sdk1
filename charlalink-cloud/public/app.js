@@ -1,5 +1,9 @@
 // Chat Privado - Cliente
-const socket = io();
+const socket = io({ autoConnect: false });
+fetch('/api/session', { method: 'POST', credentials: 'same-origin' })
+  .then((response) => { if (!response.ok) throw new Error('No se pudo iniciar la sesión'); return response.json(); })
+  .then(() => socket.connect())
+  .catch((error) => { console.error('Sesión:', error); alert('No se pudo iniciar la sesión segura. Revisá la configuración de acceso e intentá de nuevo.'); });
 
 // Elementos del DOM
 const loginScreen = document.getElementById('login-screen');
@@ -494,13 +498,16 @@ function cancelRecording() {
   clearInterval(recordingTimer);
 }
 
-function sendVoiceMessage(blob, duration) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    const audioUrl = reader.result;
-    socket.emit('voice message', { audioUrl, duration });
-  };
-  reader.readAsDataURL(blob);
+async function sendVoiceMessage(blob, duration) {
+  try {
+    if (!currentRoomId) throw new Error('Primero entrá a una sala');
+    const ext = (blob.type || '').includes('ogg') ? 'ogg' : ((blob.type || '').includes('mp4') ? 'm4a' : 'webm');
+    const file = new File([blob], 'voice-' + Date.now() + '.' + ext, { type: blob.type || 'audio/webm' });
+    const uploaded = await uploadToCloud(file, currentRoomId);
+    socket.emit('voice message', { filePath: uploaded.filePath, duration });
+  } catch (error) {
+    showNotification(error.message || 'No se pudo subir el audio', 'error');
+  }
 }
 
 // Compartir archivos
@@ -517,32 +524,30 @@ async function handleFileSelect(e) {
   fileInput.value = '';
 }
 
-async function uploadFile(file) {
+async function uploadToCloud(file, roomId) {
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('roomId', roomId);
+  const response = await fetch('/upload', { method: 'POST', body: formData, credentials: 'same-origin' });
+  const data = await response.json();
+  if (!response.ok || !data.success) throw new Error(data.error || 'No se pudo subir el archivo');
+  return data;
+}
 
+async function uploadFile(file) {
   try {
+    if (!currentRoomId) throw new Error('Primero entrá a una sala');
     showNotification('Subiendo archivo...', 'info');
-    const response = await fetch('/upload', {
-      method: 'POST',
-      body: formData
+    const data = await uploadToCloud(file, currentRoomId);
+    socket.emit('file shared', {
+      filePath: data.filePath,
+      fileName: data.originalName,
+      fileSize: data.size,
+      fileType: data.mimetype
     });
-
-    const data = await response.json();
-    if (data.success) {
-      const fileUrl = `/uploads/${data.filename}`;
-      socket.emit('file shared', {
-        fileUrl,
-        fileName: data.originalName,
-        fileSize: data.size,
-        fileType: data.mimetype
-      });
-      showNotification('Archivo enviado', 'success');
-    } else {
-      showNotification('Error al subir el archivo', 'error');
-    }
+    showNotification('Archivo enviado', 'success');
   } catch (err) {
-    showNotification('Error al subir el archivo', 'error');
+    showNotification(err.message || 'Error al subir el archivo', 'error');
   }
 }
 
