@@ -1,11 +1,11 @@
 {
-  "name": "gusty-charlalink-cloud",
+  "name": "chat-privado",
   "version": "2.0.0",
   "description": "Chat privado local con Supabase, tema oscuro/rojo, pantalla, audio y multimedia",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node server-cloud.js",
+    "dev": "node --watch server-cloud.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
