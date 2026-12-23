@@ -105,7 +105,7 @@ function randomColor() {
   return colors[crypto.randomInt(colors.length)];
 }
 function cleanName(value, max = 24) {
-  return String(value || '').replace(/[<>\\u0000-\\u001f]/g, '').trim().slice(0, max) || 'Invitado';
+  return String(value || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, max) || 'Invitado';
 }
 function allowJoinAttempt(socket) {
   const ip = socket.handshake.address || 'unknown';
@@ -236,8 +236,8 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 100 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
-    const allowed = /\\.(jpe?g|png|gif|mp4|webm|mp3|wav|ogg|pdf|docx?|zip|rar)$/i;
-    if (allowed.test(file.originalname) || /^(image|video|audio)\\//.test(file.mimetype) || ['application/pdf','application/zip','application/x-rar-compressed'].includes(file.mimetype)) return cb(null, true);
+    const allowed = /\.(jpe?g|png|gif|mp4|webm|mp3|wav|ogg|pdf|docx?|zip|rar)$/i;
+    if (allowed.test(file.originalname) || /^(image|video|audio)\//.test(file.mimetype) || ['application/pdf','application/zip','application/x-rar-compressed'].includes(file.mimetype)) return cb(null, true);
     cb(new Error('Tipo de archivo no permitido'));
   }
 });
