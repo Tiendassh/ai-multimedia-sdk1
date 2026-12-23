@@ -172,7 +172,8 @@ async function addMember(sb, roomId, userId, username, color, role = 'member') {
 }
 async function enterRoom(socket, roomId, roomName, username, color) {
   const user = socket.data.user;
-  await addMember(socket.data.sb, roomId, user.id, username, color, 'member');
+  const { error: memberUpdateError } = await socket.data.sb.from('gac_chat_members').update({ username, user_color: color }).eq('room_id', roomId).eq('user_id', user.id);
+  if (memberUpdateError) throw memberUpdateError;
   socket.data.currentRoom = roomId;
   socket.data.username = username;
   socket.data.userColor = color;
