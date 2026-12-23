@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Moderación | Chat Privado</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main id="login-view" class="login-view" aria-labelledby="login-title">
+    <form id="login-form" class="login-form">
+      <p class="eyebrow">Chat Privado / Administración</p>
+      <h1 id="login-title">Acceso de moderación</h1>
+      <p class="muted">Introduce la contraseña administrativa configurada en el servidor.</p>
+      <label for="admin-password">Contraseña</label>
+      <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+      <button class="button primary" type="submit">Entrar</button>
+      <p id="login-error" class="error" role="alert"></p>
+    </form>
+  </main>
+
+  <div id="admin-view" class="admin-view hidden">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Chat Privado / Moderación</p>
+        <h1>Revisión de conversaciones</h1>
+      </div>
+      <button id="logout-button" class="button secondary" type="button">Cerrar sesión</button>
+    </header>
+
+    <div class="workspace">
+      <aside class="room-panel" aria-label="Salas">
+        <div class="panel-heading">
+          <h2>Salas</h2>
+          <button id="refresh-button" class="icon-button" type="button" title="Actualizar salas" aria-label="Actualizar salas">↻</button>
+        </div>
+        <p id="room-count" class="muted small">Cargando…</p>
+        <nav id="room-list" class="room-list" aria-label="Historial de salas"></nav>
+      </aside>
+
+      <section class="conversation" aria-labelledby="room-title">
+        <div class="conversation-heading">
+          <div>
+            <p class="eyebrow">Historial</p>
+            <h2 id="room-title">Selecciona una sala</h2>
+            <p id="room-meta" class="muted">El historial disponible corresponde a esta ejecución del servidor.</p>
+          </div>
+          <label class="search-field">
+            <span class="visually-hidden">Buscar mensajes</span>
+            <input id="message-search" type="search" placeholder="Buscar en la sala…" disabled>
+          </label>
+        </div>
+        <p id="status-message" class="status-message" role="status">Elige una sala para revisar sus mensajes.</p>
+        <div id="message-list" class="message-list" aria-live="polite"></div>
+      </section>
+    </div>
+    <footer class="footnote">El acceso a conversaciones y archivos debe limitarse a revisiones autorizadas.</footer>
+  </div>
+
+  <script src="admin.js" defer></script>
+</body>
+</html>
