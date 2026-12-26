@@ -13,6 +13,7 @@ FROM oven/bun:1 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV BUN_RUNTIME_TRANSPILER_CACHE_PATH=/tmp/bun-cache
 
 COPY package.json bun.lock ./
 RUN bun install --production --frozen-lockfile
