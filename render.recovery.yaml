@@ -1,0 +1,39 @@
+# Optional recovery Blueprint. Import this file as the Blueprint spec path
+# when creating a separate Render service from the same Git repository.
+# It intentionally has a distinct service name and uses the portable Dockerfile.
+services:
+  - type: web
+    name: gusty-ai-control-recovery
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: PERSISTENCE_ADAPTER
+        value: memory
+      - key: CONSOLE_ADMIN_PASSWORD
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_BASE_URL
+        value: https://api.openai.com/v1
+      - key: OPENAI_DEFAULT_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_COMPAT_BASE_URL
+        sync: false
+      - key: OPENAI_COMPAT_DEFAULT_MODEL
+        value: gpt-4o-mini
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false

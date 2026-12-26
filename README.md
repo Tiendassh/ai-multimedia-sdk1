@@ -83,9 +83,14 @@ El repositorio incluye `render.yaml` listo para Blueprint o creación manual de 
 
 ---
 
+## Recuperación y despliegue portable
+
+El repositorio incluye un `Dockerfile` y `docker-compose.yml` para reconstruir la aplicación en una VPS, además de `render.recovery.yaml` para preparar una instancia independiente en Render. Consultá [Recuperación y portabilidad](docs/RECOVERY_AND_PORTABILITY.md) y [la guía VPS](deploy/vps/README.md). Esta portabilidad reconstruye el código; los datos y secretos requieren backups/configuración independientes.
+
 ## Documentación adicional
 
 - [Ejemplos de API REST](docs/API_EXAMPLES.md)
+- [Conexión directa y medición de OpenAI API](docs/OPENAI_API_SETUP_AND_USAGE.md)
 - [Guía para conectar motores GPU externos](docs/GPU_CONNECTORS.md)
 - [Guía para futura integración con Supabase](docs/SUPABASE_MIGRATION.md)
 

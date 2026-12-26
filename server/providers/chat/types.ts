@@ -18,6 +18,9 @@ export interface ChatCompletionResponse {
   model: string;
   providerId: string;
   tokenEstimate: number;
+  inputTokens?: number;
+  outputTokens?: number;
+  totalTokens?: number;
   finishReason: string;
   isMock: boolean;
 }
