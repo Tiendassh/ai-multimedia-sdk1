@@ -81,3 +81,10 @@ Cada indicador debe mostrar fuente, última comprobación y estados conectado / 
 - No tocar ni interrumpir servicios existentes de la VPS durante el desarrollo.
 - La implementación debe avanzar por entregas pequeñas, con commits trazables e información clara al propietario.
 - Cualquier función que todavía no esté conectada debe aparecer como pendiente/no disponible, no como operativa.
+
+
+## Ampliación aprobada — 2026-12-26
+
+Se incorpora como alcance aprobado el módulo de control de consumo/presupuesto de OpenAI y la Fábrica de agentes especializados ejecutados en VPS, incluyendo agentes de marketing, contenido y redes sociales. El diseño, las fuentes oficiales de costos, las estimaciones de autonomía, los límites de gasto, el supervisor VPS, los manifiestos, el aislamiento, los permisos y las aprobaciones se especifican en [`GUSTY_AI_CONTROL_OPENAI_BUDGET_AND_AGENT_FACTORY.md`](GUSTY_AI_CONTROL_OPENAI_BUDGET_AND_AGENT_FACTORY.md).
+
+Esta ampliación confirma requisitos y documentación; no equivale a implementación ni habilita publicaciones reales, instalación de agentes, cambios de presupuesto, cambios de producción o modificaciones de VPS sin los controles y aprobaciones descritos.
