@@ -17,6 +17,7 @@ export interface OpenAiCompatibleOptions {
   description: string;
   requireApiKey?: boolean;
   extraHeaders?: Record<string, string>;
+  includeUsageInStream?: boolean;
 }
 
 export class OpenAiCompatibleChatProvider implements ChatProvider {
@@ -99,7 +100,7 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
 
     const data = (await response.json()) as {
       choices?: Array<{ message?: { content?: string }; finish_reason?: string }>;
-      usage?: { total_tokens?: number };
+      usage?: { total_tokens?: number; prompt_tokens?: number; completion_tokens?: number };
       model?: string;
     };
 
@@ -109,6 +110,9 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
       model: data.model || model,
       providerId: this.id,
       tokenEstimate: data.usage?.total_tokens ?? Math.max(1, Math.ceil(content.length / 4)),
+      ...(typeof data.usage?.prompt_tokens === 'number' ? { inputTokens: data.usage.prompt_tokens } : {}),
+      ...(typeof data.usage?.completion_tokens === 'number' ? { outputTokens: data.usage.completion_tokens } : {}),
+      ...(typeof data.usage?.total_tokens === 'number' ? { totalTokens: data.usage.total_tokens } : {}),
       finishReason: data.choices?.[0]?.finish_reason ?? 'stop',
       isMock: false,
     };
@@ -130,6 +134,7 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
         temperature: req.temperature,
         max_tokens: req.maxTokens,
         stream: true,
+        ...(this.opts.includeUsageInStream ? { stream_options: { include_usage: true } } : {}),
       }),
       signal: req.signal,
     });
@@ -142,6 +147,10 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
     const decoder = new TextDecoder();
     let buffer = '';
     let fullContent = '';
+    let inputTokens: number | undefined;
+    let outputTokens: number | undefined;
+    let totalTokens: number | undefined;
+    let responseModel = model;
 
     while (true) {
       const { value, done } = await reader.read();
@@ -159,7 +168,13 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
         try {
           const parsed = JSON.parse(payload) as {
             choices?: Array<{ delta?: { content?: string } }>;
+            usage?: { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number };
+            model?: string;
           };
+          if (parsed.model) responseModel = parsed.model;
+          if (typeof parsed.usage?.prompt_tokens === 'number') inputTokens = parsed.usage.prompt_tokens;
+          if (typeof parsed.usage?.completion_tokens === 'number') outputTokens = parsed.usage.completion_tokens;
+          if (typeof parsed.usage?.total_tokens === 'number') totalTokens = parsed.usage.total_tokens;
           const delta = parsed.choices?.[0]?.delta?.content;
           if (delta) {
             fullContent += delta;
@@ -173,9 +188,12 @@ export class OpenAiCompatibleChatProvider implements ChatProvider {
 
     return {
       content: fullContent,
-      model,
+      model: responseModel,
       providerId: this.id,
-      tokenEstimate: Math.max(1, Math.ceil(fullContent.length / 4)),
+      tokenEstimate: totalTokens ?? Math.max(1, Math.ceil(fullContent.length / 4)),
+      ...(inputTokens !== undefined ? { inputTokens } : {}),
+      ...(outputTokens !== undefined ? { outputTokens } : {}),
+      ...(totalTokens !== undefined ? { totalTokens } : {}),
       finishReason: 'stop',
       isMock: false,
     };

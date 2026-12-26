@@ -14,6 +14,10 @@ const EnvSchema = z.object({
   RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(10).default(180),
   PERSISTENCE_ADAPTER: z.enum(['memory', 'supabase']).default('memory'),
 
+  OPENAI_API_KEY: z.string().default(''),
+  OPENAI_BASE_URL: z.string().default('https://api.openai.com/v1'),
+  OPENAI_DEFAULT_MODEL: z.string().default('gpt-4o-mini'),
+
   OPENAI_COMPAT_BASE_URL: z.string().default(''),
   OPENAI_COMPAT_API_KEY: z.string().default(''),
   OPENAI_COMPAT_DEFAULT_MODEL: z.string().default('gpt-4o-mini'),
@@ -70,6 +74,7 @@ export function getPublicEnvSummary() {
     rateLimitMaxRequests: config.RATE_LIMIT_MAX_REQUESTS,
     sessionTtlMinutes: config.SESSION_TTL_MINUTES,
     chatProvidersEnv: {
+      openai: Boolean(config.OPENAI_API_KEY),
       openaiCompatible: Boolean(config.OPENAI_COMPAT_BASE_URL && config.OPENAI_COMPAT_API_KEY),
       openrouter: Boolean(config.OPENROUTER_API_KEY),
       ollama: Boolean(config.OLLAMA_BASE_URL),

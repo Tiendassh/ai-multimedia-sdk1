@@ -12,6 +12,21 @@ export class ChatProviderRegistry {
 
     this.register(
       new OpenAiCompatibleChatProvider({
+        id: 'openai',
+        name: 'OpenAI API',
+        kind: 'openai-compatible',
+        baseUrl: config.OPENAI_BASE_URL,
+        apiKey: config.OPENAI_API_KEY,
+        defaultModel: config.OPENAI_DEFAULT_MODEL,
+        models: [config.OPENAI_DEFAULT_MODEL],
+        description: 'Conexión directa con la API oficial de OpenAI; la clave permanece exclusivamente en el backend.',
+        requireApiKey: true,
+        includeUsageInStream: true,
+      })
+    );
+
+    this.register(
+      new OpenAiCompatibleChatProvider({
         id: 'openai-compatible',
         name: 'OpenAI Compatible API',
         kind: 'openai-compatible',
