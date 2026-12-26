@@ -41,3 +41,6 @@ jobs:
 
       - name: Production build
         run: bun run build
+
+      - name: Validate portable Docker image
+        run: docker build --tag gusty-ai-control:ci .
