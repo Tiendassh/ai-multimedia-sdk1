@@ -248,3 +248,8 @@ Toda aprobación debe quedar vinculada a una versión concreta del plan/manifies
 ## 10. Límites de esta aprobación
 
 Esta aprobación confirma el alcance funcional y la documentación. **No significa que estos módulos estén implementados ni autoriza todavía a instalar agentes, conectar redes sociales, cargar saldo, cambiar límites reales de OpenAI, modificar servicios de VPS, ejecutar publicaciones o desplegar a producción.** La siguiente etapa comienza después de completar y revisar la documentación y presentar el plan de implementación por fases.
+
+
+## Nota técnica de implementación — OpenAI API (26-12-2026)
+
+La primera entrega añade proveedor oficial server-side y captura de tokens por respuesta. La medición oficial de Usage/Costs requerirá una Admin API key separada de la clave de inferencia. El endpoint de Costs informa cargos del período y no debe confundirse con saldo prepago. Cuando la cuenta lo admita, se podrá sumar el límite mensual de gasto por API key de proyecto como defensa externa; la propia documentación de OpenAI indica que su enforcement puede retrasarse, por lo que no reemplaza el circuit breaker interno. Ver `docs/OPENAI_API_SETUP_AND_USAGE.md`.
