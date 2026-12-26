@@ -1,0 +1,46 @@
+name: Supabase local database tests
+
+on:
+  push:
+    branches:
+      - feature/gusty-control-baseline-audit
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gac-supabase-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database-tests:
+    name: Rebuild Supabase locally and run pgTAP
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 3.0.0
+
+      - name: Generate local Supabase config
+        run: supabase init
+
+      - name: Start isolated local Supabase stack
+        run: supabase start
+
+      - name: Rebuild database from committed migrations
+        run: supabase db reset
+
+      - name: Run database security tests
+        run: supabase test db
+
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup
