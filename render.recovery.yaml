@@ -5,7 +5,7 @@ services:
   - type: web
     name: gusty-ai-control-recovery
     runtime: docker
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
