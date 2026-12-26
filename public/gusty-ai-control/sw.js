@@ -65,8 +65,6 @@ self.addEventListener('push', event => {
   const title = typeof payload.title === 'string' ? payload.title : 'GUSTY AI CONTROL';
   const options = {
     body: typeof payload.body === 'string' ? payload.body : 'Hay una actualización en tu centro de operaciones.',
-    icon: './icons/icon-192.png',
-    badge: './icons/badge-72.png',
     tag: typeof payload.tag === 'string' ? payload.tag : 'gac-activity',
     data: { url: typeof payload.url === 'string' ? payload.url : APP_PATH }
   };
@@ -88,7 +86,10 @@ self.addEventListener('notificationclick', event => {
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(windowClients => {
-      const existing = windowClients.find(client => new URL(client.url).origin === self.location.origin);
+      const existing = windowClients.find(client => {
+        const clientUrl = new URL(client.url);
+        return clientUrl.origin === self.location.origin && clientUrl.pathname.startsWith(APP_PATH);
+      });
       if (existing) {
         if ('navigate' in existing) void existing.navigate(targetUrl);
         return existing.focus();
