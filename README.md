@@ -90,6 +90,7 @@ El repositorio incluye un `Dockerfile` y `docker-compose.yml` para reconstruir l
 ## Documentación adicional
 
 - [Ejemplos de API REST](docs/API_EXAMPLES.md)
+- [Conexión directa y medición de OpenAI API](docs/OPENAI_API_SETUP_AND_USAGE.md)
 - [Guía para conectar motores GPU externos](docs/GPU_CONNECTORS.md)
 - [Guía para futura integración con Supabase](docs/SUPABASE_MIGRATION.md)
 
