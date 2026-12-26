@@ -1,0 +1,23 @@
+services:
+  gusty-ai-control:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gusty-ai-control:local
+    container_name: gusty-ai-control
+    restart: unless-stopped
+    init: true
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp
