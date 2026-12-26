@@ -88,3 +88,8 @@ Cada indicador debe mostrar fuente, última comprobación y estados conectado / 
 Se incorpora como alcance aprobado el módulo de control de consumo/presupuesto de OpenAI y la Fábrica de agentes especializados ejecutados en VPS, incluyendo agentes de marketing, contenido y redes sociales. El diseño, las fuentes oficiales de costos, las estimaciones de autonomía, los límites de gasto, el supervisor VPS, los manifiestos, el aislamiento, los permisos y las aprobaciones se especifican en [`GUSTY_AI_CONTROL_OPENAI_BUDGET_AND_AGENT_FACTORY.md`](GUSTY_AI_CONTROL_OPENAI_BUDGET_AND_AGENT_FACTORY.md).
 
 Esta ampliación confirma requisitos y documentación; no equivale a implementación ni habilita publicaciones reales, instalación de agentes, cambios de presupuesto, cambios de producción o modificaciones de VPS sin los controles y aprobaciones descritos.
+
+
+## Ampliación aprobada — recuperación y portabilidad
+
+El propietario solicita que el repositorio permita reconstruir GUSTY AI CONTROL si se pierde el servicio Render actual o una VPS. Se incorporan Dockerfile multi-stage, configuración Docker Compose para VPS, Blueprint alternativo de Render con nombre independiente y documentación de recuperación. La copia debe poder clonarse desde GitHub y arrancar sin depender del servicio Render original. La recuperación de datos requiere backups y persistencia externa probada; no se debe confundir reconstrucción del código con restauración completa. Ver `docs/RECOVERY_AND_PORTABILITY.md`.
