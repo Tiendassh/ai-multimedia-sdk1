@@ -1,6 +1,7 @@
 name: Supabase local database tests
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/gusty-control-baseline-audit
