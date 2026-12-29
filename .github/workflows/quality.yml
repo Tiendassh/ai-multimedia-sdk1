@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/gusty-ollama-realtime-stage
+      - feat/gusty-central-memory-v1
   pull_request:
     branches:
       - main
