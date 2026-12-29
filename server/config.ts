@@ -47,6 +47,7 @@ const EnvSchema = z.object({
 
   SUPABASE_URL: z.string().default(''),
   SUPABASE_ANON_KEY: z.string().default(''),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
 });
 
 const parsed = EnvSchema.safeParse(process.env);
@@ -64,8 +65,8 @@ export const ALLOWED_CORS_ORIGINS: string[] = config.CORS_ORIGINS.split(',')
 export function getPublicEnvSummary() {
   return {
     nodeEnv: config.NODE_ENV,
-    persistenceAdapter: config.PERSISTENCE_ADAPTER === 'supabase' ? 'memory (fallback: supabase no conectado)' : 'memory',
-    supabaseConfigured: false,
+    persistenceAdapter: config.PERSISTENCE_ADAPTER === 'supabase' && config.SUPABASE_URL && config.SUPABASE_SERVICE_ROLE_KEY ? 'supabase' : config.PERSISTENCE_ADAPTER === 'supabase' ? 'memory (fallback: faltan credenciales Supabase server-side)' : 'memory',
+    supabaseConfigured: Boolean(config.SUPABASE_URL && config.SUPABASE_SERVICE_ROLE_KEY),
     consoleAuthEnvConfigured: config.CONSOLE_ADMIN_PASSWORD.trim().length > 0,
     rateLimitWindowMs: config.RATE_LIMIT_WINDOW_MS,
     rateLimitMaxRequests: config.RATE_LIMIT_MAX_REQUESTS,
