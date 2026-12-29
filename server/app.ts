@@ -7,6 +7,7 @@ import { createMemoryRepositories } from './repositories/memory.ts';
 import { createSupabaseMemoryRepositories } from './repositories/supabase-memory.ts';
 import { createApiRouter } from './routes/api.ts';
 import { MediaJobService } from './services/mediaJobs.ts';
+import { createCentralMemoryService } from './services/centralMemory.ts';
 
 export function createServerApp() {
   const app = express();
@@ -50,12 +51,15 @@ export function createServerApp() {
           serviceRoleKey: config.SUPABASE_SERVICE_ROLE_KEY,
         })
       : memoryRepos;
+  const centralMemory = hasSupabaseCredentials
+    ? createCentralMemoryService({ url: config.SUPABASE_URL, serviceRoleKey: config.SUPABASE_SERVICE_ROLE_KEY })
+    : null;
 
   const chatRegistry = new ChatProviderRegistry();
   const mediaRegistry = new MediaProviderRegistry();
   const mediaJobs = new MediaJobService(repos.mediaJobs, mediaRegistry);
 
-  app.use('/api', createApiRouter({ repos, chatRegistry, mediaRegistry, mediaJobs }));
+  app.use('/api', createApiRouter({ repos, chatRegistry, mediaRegistry, mediaJobs, centralMemory }));
 
   // Safe error handler (no stack traces leaked)
   app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
@@ -66,5 +70,5 @@ export function createServerApp() {
     res.status(500).json({ error: 'Error interno del servidor.' });
   });
 
-  return { app, repos, chatRegistry, mediaRegistry, mediaJobs };
+  return { app, repos, chatRegistry, mediaRegistry, mediaJobs, centralMemory };
 }
