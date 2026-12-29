@@ -23,6 +23,7 @@ import {
 } from '../security/safety.ts';
 import { validateExternalUrl } from '../security/ssrf.ts';
 import { MediaJobService } from '../services/mediaJobs.ts';
+import type { createCentralMemoryService } from '../services/centralMemory.ts';
 
 const LoginSchema = z.object({
   password: z.string().min(1, 'Ingresá la contraseña.').max(200),
@@ -143,8 +144,9 @@ export function createApiRouter(deps: {
   chatRegistry: ChatProviderRegistry;
   mediaRegistry: MediaProviderRegistry;
   mediaJobs: MediaJobService;
+  centralMemory: ReturnType<typeof createCentralMemoryService> | null;
 }) {
-  const { repos, chatRegistry, mediaRegistry, mediaJobs } = deps;
+  const { repos, chatRegistry, mediaRegistry, mediaJobs, centralMemory } = deps;
   const router = express.Router();
 
   const generalLimiter = rateLimit({
@@ -175,7 +177,7 @@ export function createApiRouter(deps: {
       persistence: {
         adapter: repos.adapterName,
         connected: repos.connected,
-        supabaseActive: false,
+        supabaseActive: repos.adapterName === 'supabase',
       },
       mockProvidersReady: true,
     });
@@ -230,6 +232,139 @@ export function createApiRouter(deps: {
 
   // A partir de aquí se requiere sesión válida de consola
   router.use(requireAuth);
+
+  // Central memory — unavailable until server-side Supabase credentials are configured.
+  router.get('/memory/status', (_req, res) => {
+    res.json({
+      enabled: centralMemory !== null,
+      conversationPersistence: repos.adapterName === 'supabase',
+      capabilities: ['conversation-history', 'threads', 'confirmed-notes', 'episodes', 'agent-events', 'context-retrieval'],
+      message: centralMemory ? 'Memoria central conectada.' : 'Falta configurar SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY en el servidor.',
+    });
+  });
+
+  router.get('/memory/context', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) {
+      res.status(503).json({ error: 'La memoria central todavía no está conectada.' });
+      return;
+    }
+    const projectKey = typeof req.query.project_key === 'string' ? req.query.project_key.slice(0, 100) : 'gusty-ai-control';
+    const query = typeof req.query.q === 'string' ? req.query.q.slice(0, 120) : '';
+    const userId = req.authSession?.userId ?? 'admin-local';
+    const context = await centralMemory.context(userId, projectKey, query);
+    res.json({ context });
+  });
+
+  router.get('/memory/threads', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const projectKey = typeof req.query.project_key === 'string' ? req.query.project_key.slice(0, 100) : undefined;
+    const threads = await centralMemory.listThreads(req.authSession?.userId ?? 'admin-local', projectKey);
+    res.json({ threads });
+  });
+
+  router.post('/memory/threads', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const parsed = z.object({
+      title: z.string().min(1).max(160),
+      projectKey: z.string().min(1).max(100).default('general'),
+      kind: z.enum(['conversation','project','agent_task','personal','decision','support']).default('conversation'),
+      summary: z.string().max(8000).default(''),
+      metadata: z.record(z.string(), z.unknown()).default({}),
+    }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Datos de hilo inválidos.' }); return; }
+    const thread = await centralMemory.createThread({ ...parsed.data, userId: req.authSession?.userId ?? 'admin-local' });
+    res.status(201).json({ thread });
+  });
+
+  router.patch('/memory/threads/:id', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const parsed = z.object({
+      title: z.string().min(1).max(160).optional(),
+      kind: z.enum(['conversation','project','agent_task','personal','decision','support']).optional(),
+      status: z.enum(['active','paused','closed']).optional(),
+      summary: z.string().max(8000).optional(),
+      metadata: z.record(z.string(), z.unknown()).optional(),
+    }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Actualización de hilo inválida.' }); return; }
+    const thread = await centralMemory.updateThread(String(req.params.id), req.authSession?.userId ?? 'admin-local', parsed.data);
+    if (!thread) { res.status(404).json({ error: 'Hilo no encontrado.' }); return; }
+    res.json({ thread });
+  });
+
+  router.get('/memory/notes', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const projectKey = typeof req.query.project_key === 'string' ? req.query.project_key.slice(0, 100) : undefined;
+    const notes = await centralMemory.listNotes(req.authSession?.userId ?? 'admin-local', projectKey);
+    res.json({ notes });
+  });
+
+  router.post('/memory/notes', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const parsed = z.object({
+      threadId: z.string().uuid().optional(),
+      projectKey: z.string().min(1).max(100).default('general'),
+      noteKind: z.enum(['fact','decision','preference','open_loop','commitment','summary']),
+      content: z.string().min(1).max(8000),
+      evidence: z.record(z.string(), z.unknown()).default({}),
+    }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Datos de nota inválidos.' }); return; }
+    const note = await centralMemory.createNote({ ...parsed.data, confirmed: false, userId: req.authSession?.userId ?? 'admin-local' });
+    res.status(201).json({ note, requiresReview: true });
+  });
+
+  router.patch('/memory/notes/:id', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const parsed = z.object({
+      confirmed: z.boolean().optional(),
+      status: z.enum(['active','superseded','revoked']).optional(),
+      content: z.string().min(1).max(8000).optional(),
+      evidence: z.record(z.string(), z.unknown()).optional(),
+    }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Actualización de nota inválida.' }); return; }
+    const note = await centralMemory.updateNote(String(req.params.id), req.authSession?.userId ?? 'admin-local', parsed.data);
+    if (!note) { res.status(404).json({ error: 'Nota no encontrada.' }); return; }
+    res.json({ note });
+  });
+
+  router.post('/memory/episodes', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const parsed = z.object({
+      conversationId: z.string().max(100).optional(),
+      summary: z.string().min(1).max(12000),
+      topics: z.array(z.string().max(120)).max(30).default([]),
+      openLoops: z.array(z.string().max(500)).max(50).default([]),
+      mood: z.string().max(80).optional(),
+    }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Datos de episodio inválidos.' }); return; }
+    const episode = await centralMemory.createEpisode({ ...parsed.data, userId: req.authSession?.userId ?? 'admin-local' });
+    res.status(201).json({ episode });
+  });
+
+  router.get('/memory/agent-events', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const projectKey = typeof req.query.project_key === 'string' ? req.query.project_key.slice(0, 100) : undefined;
+    const events = await centralMemory.listAgentEvents(req.authSession?.userId ?? 'admin-local', projectKey);
+    res.json({ events });
+  });
+
+  router.post('/memory/agent-events', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const parsed = z.object({
+      projectKey: z.string().min(1).max(100).default('general'),
+      taskId: z.string().max(160).optional(),
+      agentKey: z.string().min(1).max(100),
+      eventType: z.string().min(1).max(100),
+      instruction: z.string().max(12000).optional(),
+      response: z.string().max(12000).optional(),
+      executionStatus: z.enum(['proposed','authorized','running','succeeded','failed','unverified']).default('unverified'),
+      artifacts: z.array(z.record(z.string(), z.unknown())).max(50).default([]),
+      verification: z.record(z.string(), z.unknown()).default({}),
+    }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'Datos de evento de agente inválidos.' }); return; }
+    const event = await centralMemory.createAgentEvent({ ...parsed.data, userId: req.authSession?.userId ?? 'admin-local' });
+    res.status(201).json({ event });
+  });
+
 
   // Config & status summary (sin secretos)
   router.get('/config', (_req, res) => {
