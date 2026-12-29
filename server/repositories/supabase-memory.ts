@@ -174,7 +174,6 @@ export function createSupabaseMemoryRepositories(
       const conversation = await conversations.getById(record.conversationId);
       if (!conversation) throw new Error('No existe la conversación asociada al mensaje.');
       const row = {
-        id: record.id,
         conversation_id: record.conversationId,
         user_id: conversation.userId,
         role: record.role,
