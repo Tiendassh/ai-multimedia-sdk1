@@ -473,7 +473,7 @@ export function createApiRouter(deps: {
     const lastUserMessage = [...input.messages].reverse().find((m) => m.role === 'user');
     if (input.conversationId && lastUserMessage) {
       const conv = await repos.conversations.getById(input.conversationId);
-      if (conv) {
+      if (conv && conv.userId === userId) {
         await repos.messages.create({
           id: `msg-${crypto.randomUUID().slice(0, 8)}`,
           conversationId: conv.id,
@@ -611,10 +611,15 @@ export function createApiRouter(deps: {
     res.status(201).json(record);
   });
 
-  router.patch('/conversations/:id', async (req, res) => {
+  router.patch('/conversations/:id', async (req: AuthenticatedRequest, res) => {
     const parsed = ConversationUpdateSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: 'Actualización inválida.' });
+      return;
+    }
+    const existing = await repos.conversations.getById(String(req.params.id));
+    if (!existing || existing.userId !== (req.authSession?.userId ?? 'admin-local')) {
+      res.status(404).json({ error: 'Conversación no encontrada.' });
       return;
     }
     const updated = await repos.conversations.update(String(req.params.id), parsed.data);
@@ -625,7 +630,12 @@ export function createApiRouter(deps: {
     res.json(updated);
   });
 
-  router.delete('/conversations/:id', async (req, res) => {
+  router.delete('/conversations/:id', async (req: AuthenticatedRequest, res) => {
+    const existing = await repos.conversations.getById(String(req.params.id));
+    if (!existing || existing.userId !== (req.authSession?.userId ?? 'admin-local')) {
+      res.status(404).json({ error: 'Conversación no encontrada.' });
+      return;
+    }
     const ok = await repos.conversations.delete(String(req.params.id));
     if (!ok) {
       res.status(404).json({ error: 'Conversación no encontrada.' });
@@ -634,9 +644,9 @@ export function createApiRouter(deps: {
     res.json({ ok: true });
   });
 
-  router.get('/conversations/:id/messages', async (req, res) => {
+  router.get('/conversations/:id/messages', async (req: AuthenticatedRequest, res) => {
     const conv = await repos.conversations.getById(String(req.params.id));
-    if (!conv) {
+    if (!conv || conv.userId !== (req.authSession?.userId ?? 'admin-local')) {
       res.status(404).json({ error: 'Conversación no encontrada.' });
       return;
     }
@@ -644,9 +654,9 @@ export function createApiRouter(deps: {
     res.json({ messages });
   });
 
-  router.delete('/conversations/:id/messages', async (req, res) => {
+  router.delete('/conversations/:id/messages', async (req: AuthenticatedRequest, res) => {
     const conv = await repos.conversations.getById(String(req.params.id));
-    if (!conv) {
+    if (!conv || conv.userId !== (req.authSession?.userId ?? 'admin-local')) {
       res.status(404).json({ error: 'Conversación no encontrada.' });
       return;
     }
