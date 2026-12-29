@@ -1,3 +1,5 @@
+import crypto from 'node:crypto';
+
 export interface CentralMemoryInput {
   userId: string;
   projectKey?: string;
@@ -33,6 +35,45 @@ export function createCentralMemoryService(options: { url: string; serviceRoleKe
   }
 
   return {
+    async importConversation(input: CentralMemoryInput) {
+      const now = new Date().toISOString();
+      const conversationId = `import-${crypto.randomUUID()}`;
+      const messages = Array.isArray(input.messages)
+        ? input.messages as Array<{ role: 'system' | 'user' | 'assistant' | 'agent' | 'tool'; content: string; createdAt?: string; metadata?: Record<string, unknown> }>
+        : [];
+      const conversationRows = await request<Record<string, unknown>[]>('gac_memory_conversations', { select: '*' }, {
+        method: 'POST',
+        body: {
+          id: conversationId,
+          user_id: input.userId,
+          channel: input.channel ?? 'import',
+          project_key: input.projectKey ?? 'general',
+          title: input.title ?? 'Conversación importada',
+          metadata: input.metadata ?? {},
+          created_at: now,
+          updated_at: now,
+        },
+        prefer: 'return=representation',
+      });
+      if (messages.length > 0) {
+        await request<Record<string, unknown>[]>('gac_memory_messages', { select: 'id' }, {
+          method: 'POST',
+          body: messages.map((message) => ({
+            conversation_id: conversationId,
+            user_id: input.userId,
+            role: message.role,
+            content: message.content,
+            channel: input.channel ?? 'import',
+            project_key: input.projectKey ?? 'general',
+            metadata: message.metadata ?? {},
+            created_at: message.createdAt ?? now,
+          })),
+          prefer: 'return=representation',
+        });
+      }
+      return { conversation: conversationRows[0] ?? { id: conversationId }, importedMessages: messages.length };
+    },
+
     async context(userId: string, projectKey: string, query = '') {
       const [threads, notes, conversations, matchingMessages] = await Promise.all([
         request<Record<string, unknown>[]>('gac_memory_threads', {
