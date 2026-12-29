@@ -243,6 +243,29 @@ export function createApiRouter(deps: {
     });
   });
 
+
+  router.post('/memory/import', async (req: AuthenticatedRequest, res) => {
+    if (!centralMemory) { res.status(503).json({ error: 'La memoria central todavía no está conectada.' }); return; }
+    const parsed = z.object({
+      title: z.string().min(1).max(200),
+      channel: z.enum(['web','telegram','chatgpt','sillytavern','agent','import']).default('import'),
+      projectKey: z.string().min(1).max(100).default('general'),
+      metadata: z.record(z.string(), z.unknown()).default({}),
+      messages: z.array(z.object({
+        role: z.enum(['system','user','assistant','agent','tool']),
+        content: z.string().min(1).max(16000),
+        createdAt: z.string().datetime().optional(),
+        metadata: z.record(z.string(), z.unknown()).default({}),
+      })).min(1).max(500),
+    }).safeParse(req.body);
+    if (!parsed.success) { res.status(400).json({ error: 'El paquete de importación no es válido.' }); return; }
+    const result = await centralMemory.importConversation({
+      ...parsed.data,
+      userId: req.authSession?.userId ?? 'admin-local',
+    });
+    res.status(201).json(result);
+  });
+
   router.get('/memory/context', async (req: AuthenticatedRequest, res) => {
     if (!centralMemory) {
       res.status(503).json({ error: 'La memoria central todavía no está conectada.' });
