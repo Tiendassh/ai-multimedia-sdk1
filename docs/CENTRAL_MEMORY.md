@@ -23,6 +23,7 @@ Sin ambas credenciales, la app conserva el modo memoria y `GET /api/memory/statu
 ## API autenticada
 
 - `GET /api/memory/status`
+- `POST /api/memory/import` (importa una conversación externa y hasta 500 mensajes)
 - `GET /api/memory/context?project_key=gusty-ai-control&q=...`
 - `GET|POST /api/memory/threads`
 - `PATCH /api/memory/threads/:id`
@@ -35,4 +36,4 @@ Las rutas requieren sesión Bearer. Las consultas de contexto devuelven hilos ac
 
 ## Alcance de esta versión
 
-La persistencia Supabase se aplica a conversaciones y mensajes del Chat Playground. Prompts y trabajos multimedia continúan en memoria durante esta primera fase. La importación histórica, interfaz de revisión, resumen automático y conectores de Telegram/SillyTavern quedan para fases posteriores.
+La persistencia Supabase se aplica a conversaciones y mensajes del Chat Playground. Prompts y trabajos multimedia continúan en memoria durante esta primera fase. El endpoint de importación ya está disponible para historiales exportados; falta construir la interfaz de importación/revisión, el resumen automático y los conectores de Telegram/SillyTavern.
