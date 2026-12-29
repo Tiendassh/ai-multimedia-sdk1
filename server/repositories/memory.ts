@@ -145,8 +145,8 @@ export function createMemoryRepositories(): PersistenceRepositories {
   };
 
   const conversations: ConversationsRepository = {
-    async listByUser(_userId) {
-      return Array.from(conversationsMap.values()).sort((a, b) =>
+    async listByUser(userId) {
+      return Array.from(conversationsMap.values()).filter((item) => item.userId === userId).sort((a, b) =>
         b.updatedAt.localeCompare(a.updatedAt)
       );
     },
